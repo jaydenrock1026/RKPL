@@ -115,7 +115,7 @@ export default function AthleteToday() {
 
       <Row>
         <Stat label="Workouts this week" value={data?.week ?? 0} icon="barbell" />
-        <Stat label="Next comp" value={data?.comps[0] ? prettyDate(data.comps[0].comp_date).split(',')[0] : '—'} icon="trophy" tone={colors.amber} />
+        <Stat label="Next comp" value={data?.comps[0] ? new Date(data.comps[0].comp_date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—'} icon="trophy" tone={colors.amber} />
       </Row>
 
       <SectionTitle action={<Button title="Progress" variant="ghost" small onPress={() => router.push('/athlete/progress')} />}>
@@ -169,7 +169,7 @@ export default function AthleteToday() {
           <SectionTitle>From your coach</SectionTitle>
           <Card onPress={() => router.push('/athlete/inbox')} style={!data.latest.read_at ? { borderColor: colors.blue } : undefined}>
             <Row style={{ justifyContent: 'space-between' }}>
-              <Text style={[styles.cardTitle, { flex: 1 }]} numberOfLines={1}>{data.latest.messages.subject || 'Message'}</Text>
+              <Text style={[styles.cardTitle, { flex: 1 }]} numberOfLines={2}>{data.latest.messages.subject || 'Message'}</Text>
               <Text style={styles.small}>{relative(data.latest.messages.created_at)}</Text>
             </Row>
             <Text style={styles.body} numberOfLines={2}>{data.latest.messages.body}</Text>

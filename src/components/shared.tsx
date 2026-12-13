@@ -7,20 +7,25 @@ import { Badge, Card, Ionicons, Row, styles } from './ui';
 
 export function PlanCard({ plan, onPress, right }: { plan: Plan; onPress?: () => void; right?: React.ReactNode }) {
   const items = plan.sections.reduce((n, s) => n + s.items.length, 0);
+  const badge =
+    right ??
+    (plan.is_template ? <Badge label="TEMPLATE" /> : plan.status === 'active' ? <Badge label="ACTIVE" tone="green" /> : plan.status === 'archived' ? <Badge label="PAST" tone="gray" /> : null);
   return (
     <Card onPress={onPress}>
-      <Row>
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
         <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: colors.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name={categoryIcon(plan.category) as never} size={20} color={colors.blue} />
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.cardTitle} numberOfLines={1}>{plan.title}</Text>
-          <Text style={styles.small}>
-            {categoryLabel(plan.category)} · {plan.sections.length} {plan.sections.length === 1 ? 'section' : 'sections'} · {items} items
-          </Text>
+        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+          <Text style={styles.cardTitle}>{plan.title}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            {badge}
+            <Text style={styles.small}>
+              {categoryLabel(plan.category)} · {plan.sections.length} {plan.sections.length === 1 ? 'section' : 'sections'} · {items} items
+            </Text>
+          </View>
         </View>
-        {right ?? (plan.is_template ? <Badge label="TEMPLATE" /> : plan.status === 'active' ? <Badge label="ACTIVE" tone="green" /> : plan.status === 'archived' ? <Badge label="PAST" tone="gray" /> : null)}
-      </Row>
+      </View>
     </Card>
   );
 }
@@ -91,17 +96,19 @@ export function CompetitionCard({ comp, onPress, athleteName }: { comp: Competit
           </Text>
           <Text style={{ color: colors.text, fontFamily: fonts.black, fontSize: 22 }}>{Number(comp.comp_date.slice(8, 10))}</Text>
         </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.cardTitle} numberOfLines={1}>{comp.name}</Text>
-          {comp.location ? <Text style={styles.small} numberOfLines={1}>{comp.location}</Text> : null}
+        <View style={{ flex: 1, minWidth: 0, gap: 2, paddingRight: 44 }}>
+          <Text style={styles.cardTitle}>{comp.name}</Text>
+          {comp.location ? <Text style={styles.small}>{comp.location}</Text> : null}
           <Text style={styles.small}>
             {[comp.weight_class ? `${comp.weight_class} lbs` : null, comp.weigh_in_at ? `Weigh-in ${prettyDateTime(comp.weigh_in_at)}` : null, athleteName]
               .filter(Boolean)
               .join(' · ')}
           </Text>
         </View>
-        <Badge label={d === 0 ? 'TODAY' : d < 0 ? 'DONE' : `${d}D`} tone={d <= 3 && d >= 0 ? 'amber' : d < 0 ? 'gray' : 'blue'} />
       </Row>
+      <View style={{ position: 'absolute', top: 12, right: 12 }}>
+        <Badge label={d === 0 ? 'TODAY' : d < 0 ? 'DONE' : `${d}D`} tone={d <= 3 && d >= 0 ? 'amber' : d < 0 ? 'gray' : 'blue'} />
+      </View>
       {comp.notes ? <Text style={[styles.body, { marginTop: 4 }]}>{comp.notes}</Text> : null}
     </Card>
   );

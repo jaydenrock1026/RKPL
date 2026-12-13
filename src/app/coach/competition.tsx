@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { confirmDestructive } from '@/lib/confirm';
@@ -85,12 +85,12 @@ export default function CompetitionEdit() {
 
       <View style={{ gap: 8 }}>
         <Text style={styles.label}>Who’s competing</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Chip label="Whole team" active={who === null} onPress={() => setWho(null)} />
           {athletes.map((a) => (
             <Chip key={a.id} label={a.full_name} active={who === a.id} onPress={() => setWho(a.id)} />
           ))}
-        </ScrollView>
+        </View>
       </View>
 
       <Row>

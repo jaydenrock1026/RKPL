@@ -41,7 +41,7 @@ export default function Inbox() {
           <Row style={{ justifyContent: 'space-between' }}>
             <Row style={{ flex: 1 }}>
               {!m.read_at ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.blue }} accessibilityLabel="Unread" /> : null}
-              <Text style={[styles.cardTitle, { flex: 1 }]} numberOfLines={1}>{m.messages!.subject || 'Coach'}</Text>
+              <Text style={[styles.cardTitle, { flex: 1 }]} numberOfLines={2}>{m.messages!.subject || 'Coach'}</Text>
             </Row>
             <Text style={styles.small}>{relative(m.messages!.created_at)}</Text>
           </Row>

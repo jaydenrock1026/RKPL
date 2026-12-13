@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Switch, Text, TextInput, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { confirmDestructive } from '@/lib/confirm';
@@ -164,11 +164,11 @@ export default function PlanBuilder() {
 
       <View style={{ gap: 6 }}>
         <Text style={styles.label}>Type</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {CATEGORIES.map((c) => (
             <Chip key={c.key} label={c.label} icon={c.icon as never} active={category === c.key} onPress={() => setCategory(c.key)} />
           ))}
-        </ScrollView>
+        </View>
       </View>
 
       <Field label="Notes for the athlete" value={description} onChangeText={setDescription} multiline placeholder="Focus, intent, how to scale…" />
@@ -202,11 +202,11 @@ export default function PlanBuilder() {
             <IconButton icon="arrow-down" label="Move section down" onPress={() => moveSection(si, 1)} color={colors.muted} />
             <IconButton icon="trash-outline" label="Remove section" onPress={() => removeSection(si)} color={colors.red} />
           </Row>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {['Any', ...WEEK].map((d) => (
               <Chip key={d} label={d} active={(s.day || 'Any') === d} onPress={() => updateSection(si, { day: d })} />
             ))}
-          </ScrollView>
+          </View>
           {s.items.map((it, ii) => (
             <View key={ii} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
               <Text style={{ color: colors.blue, fontFamily: fonts.bold, width: 18, marginTop: 14 }}>{ii + 1}</Text>

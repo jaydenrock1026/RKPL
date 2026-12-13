@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { must, useLoader } from '@/lib/useQuery';
@@ -20,12 +20,12 @@ export default function Plans() {
   return (
     <Screen refreshing={refreshing} onRefresh={refresh}>
       <Header eyebrow="PLAN BUILDER" title="Plans" right={<Button title="New" icon="add" small onPress={() => router.push('/coach/plan/new')} />} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Chip label="All" active={cat === 'all'} onPress={() => setCat('all')} />
         {CATEGORIES.map((c) => (
           <Chip key={c.key} label={c.label} icon={c.icon as never} active={cat === c.key} onPress={() => setCat(c.key)} />
         ))}
-      </ScrollView>
+      </View>
       <ErrorText>{error}</ErrorText>
       {data && !list.length ? (
         <Empty
