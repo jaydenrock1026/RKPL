@@ -78,6 +78,7 @@ export default function CoachHome() {
                       <Text style={styles.small}>
                         AM {c.am_weight != null ? Number(c.am_weight).toFixed(1) : '—'} · PM {c.pm_weight != null ? Number(c.pm_weight).toFixed(1) : '—'}
                         {a?.weight_class ? ` · class ${a.weight_class}` : ''}
+                        {c.p1_pre != null && c.p1_post != null ? ` · prac −${(Number(c.p1_pre) - Number(c.p1_post)).toFixed(1)}` : ''}
                       </Text>
                     </View>
                     {over != null ? <Badge label={over <= 0 ? 'ON WEIGHT' : `+${over.toFixed(1)}`} tone={over <= 0 ? 'green' : 'amber'} /> : null}

@@ -108,6 +108,8 @@ function seed(): DB {
       const pm = d === 0 ? null : Math.round((am + 2.1 + Math.cos(d) * 0.5) * 10) / 10;
       checkins.push({
         id: uid(), athlete_id: a.id, checkin_date: addDays(today(), -d), am_weight: am, pm_weight: pm,
+        p1_pre: d % 7 < 5 ? Math.round((am + 1.4) * 10) / 10 : null, p1_post: d % 7 < 5 && d > 0 ? Math.round((am - 1.1) * 10) / 10 : null,
+        p2_pre: d % 7 === 2 ? Math.round((am + 0.6) * 10) / 10 : null, p2_post: d % 7 === 2 ? Math.round((am - 1.6) * 10) / 10 : null,
         notes: d === 1 && ai === 0 ? 'Night weight after dinner' : null,
         coach_note: d > 0 && (d + ai) % 2 === 0 ? replies[(d + ai) % 4] : null, coach_note_at: d > 0 ? ago(d * 24 - 2) : null,
         created_at: ago(d * 24),
@@ -313,7 +315,7 @@ function defaults(table: string): Row {
     case 'plans': return { athlete_id: null, source_plan_id: null, description: null, sections: [], is_template: false, status: 'draft', start_date: null, assigned_at: null, updated_at: now() };
     case 'athletes': return { user_id: null, weight_class: null, school: null, grade: null, goal: null, notes: null };
     case 'competitions': return { athlete_id: null, location: null, weight_class: null, weigh_in_at: null, notes: null, created_by: me() ?? null };
-    case 'checkins': return { checkin_date: today(), am_weight: null, pm_weight: null, notes: null, coach_note: null, coach_note_at: null };
+    case 'checkins': return { checkin_date: today(), am_weight: null, pm_weight: null, p1_pre: null, p1_post: null, p2_pre: null, p2_post: null, notes: null, coach_note: null, coach_note_at: null };
     case 'workout_completions': return { completed_on: today() };
     default: return {};
   }

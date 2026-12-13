@@ -115,7 +115,7 @@ export function CompetitionCard({ comp, onPress, athleteName }: { comp: Competit
 }
 
 const fmt = (n: number | null | undefined) => (n == null ? '–' : Number(n).toFixed(1));
-const dayWeight = (c: Checkin) => (c.am_weight ?? c.pm_weight) as number | null;
+const dayWeight = (c: Checkin) => (c.am_weight ?? c.p1_pre ?? c.pm_weight) as number | null;
 
 /** One day's weigh-in: morning, night and the difference. */
 export function WeighInRow({ c, weightClass, onReply }: { c: Checkin; weightClass?: string | null; onReply?: (note: string) => Promise<void> }) {
@@ -146,6 +146,21 @@ export function WeighInRow({ c, weightClass, onReply }: { c: Checkin; weightClas
           </View>
         ))}
       </Row>
+      {([1, 2] as const).map((n) => {
+        const pre = n === 1 ? c.p1_pre : c.p2_pre;
+        const post = n === 1 ? c.p1_post : c.p2_post;
+        if (pre == null && post == null) return null;
+        const d = pre != null && post != null ? Number(post) - Number(pre) : null;
+        return (
+          <Row key={n} style={{ marginTop: 6, gap: 8 }}>
+            <Ionicons name="barbell-outline" size={16} color={colors.blue} />
+            <Text style={[styles.body, { flex: 1 }]}>
+              Practice {n}: {fmt(pre)} → {fmt(post)}
+            </Text>
+            {d != null ? <Badge label={`${d <= 0 ? '−' : '+'}${Math.abs(d).toFixed(1)}`} tone={d <= 0 ? 'green' : 'amber'} /> : null}
+          </Row>
+        );
+      })}
       {c.notes ? <Text style={[styles.body, { marginTop: 6 }]}>“{c.notes}”</Text> : null}
       {c.coach_note && !editing ? (
         <View style={{ marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: colors.blueSoft, borderWidth: 1, borderColor: colors.blue + '55', gap: 2 }}>

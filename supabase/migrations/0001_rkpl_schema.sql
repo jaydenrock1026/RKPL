@@ -83,12 +83,16 @@ create table public.checkins (
   checkin_date  date not null default current_date,
   am_weight     numeric(5,1) check (am_weight between 50 and 400),
   pm_weight     numeric(5,1) check (pm_weight between 50 and 400),
+  p1_pre        numeric(5,1) check (p1_pre between 50 and 400),   -- practice 1, before
+  p1_post       numeric(5,1) check (p1_post between 50 and 400),  -- practice 1, after
+  p2_pre        numeric(5,1) check (p2_pre between 50 and 400),   -- practice 2, before
+  p2_post       numeric(5,1) check (p2_post between 50 and 400),  -- practice 2, after
   notes         text,
   coach_note    text,          -- coach's reply, e.g. "you can have an extra serving of rice"
   coach_note_at timestamptz,
   created_at    timestamptz not null default now(),
   unique (athlete_id, checkin_date),
-  check (am_weight is not null or pm_weight is not null)
+  constraint checkins_has_a_weight check (coalesce(am_weight, pm_weight, p1_pre, p1_post, p2_pre, p2_post) is not null)
 );
 
 -- ─────────────────────────────────────────────────────────────
@@ -299,8 +303,8 @@ grant update (full_name, email, weight_class, school, grade, goal, notes) on pub
 
 -- Athletes write their weights; only reply_to_weighin() writes the coach's note.
 revoke insert, update on public.checkins from authenticated, anon;
-grant insert (athlete_id, checkin_date, am_weight, pm_weight, notes) on public.checkins to authenticated;
-grant update (athlete_id, checkin_date, am_weight, pm_weight, notes) on public.checkins to authenticated;  -- row rules keep it to their own rows
+grant insert (athlete_id, checkin_date, am_weight, pm_weight, p1_pre, p1_post, p2_pre, p2_post, notes) on public.checkins to authenticated;
+grant update (athlete_id, checkin_date, am_weight, pm_weight, p1_pre, p1_post, p2_pre, p2_post, notes) on public.checkins to authenticated;  -- row rules keep it to their own rows
 
 revoke update on public.message_recipients from authenticated, anon;
 grant update (read_at) on public.message_recipients to authenticated;

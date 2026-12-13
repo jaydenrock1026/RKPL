@@ -66,6 +66,10 @@ export type Checkin = {
   checkin_date: string;
   am_weight: number | null;
   pm_weight: number | null;
+  p1_pre: number | null;
+  p1_post: number | null;
+  p2_pre: number | null;
+  p2_post: number | null;
   notes: string | null;
   coach_note: string | null;
   coach_note_at: string | null;

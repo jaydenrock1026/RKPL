@@ -132,6 +132,12 @@ await q(`insert into checkins (athlete_id, checkin_date, am_weight, pm_weight, n
          on conflict (athlete_id, checkin_date) do update set athlete_id = excluded.athlete_id, checkin_date = excluded.checkin_date,
          am_weight = excluded.am_weight, pm_weight = excluded.pm_weight, notes = excluded.notes`, [a1.id]);
 ok((await q(`select pm_weight from checkins where checkin_date = current_date`))[0].pm_weight == 158.8, 'app-style weigh-in save works');
+await q(`insert into checkins (athlete_id, checkin_date, am_weight, pm_weight, p1_pre, p1_post, p2_pre, p2_post, notes) values ($1, current_date, 157.2, 158.8, 159.0, 156.4, 157.6, 155.9, null)
+         on conflict (athlete_id, checkin_date) do update set athlete_id = excluded.athlete_id, checkin_date = excluded.checkin_date, am_weight = excluded.am_weight,
+         pm_weight = excluded.pm_weight, p1_pre = excluded.p1_pre, p1_post = excluded.p1_post, p2_pre = excluded.p2_pre, p2_post = excluded.p2_post, notes = excluded.notes`, [a1.id]);
+ok((await q(`select p2_post from checkins where checkin_date = current_date`))[0].p2_post == 155.9, 'two practices (before/after) save on the same day');
+await q(`insert into checkins (athlete_id, checkin_date, p1_pre, p1_post) values ($1, current_date - 5, 160.0, 157.5)`, [a1.id]);
+ok(true, 'a day with only a practice weigh-in is allowed');
 ok(await throws(`update checkins set athlete_id = $1 where checkin_date = current_date`, [a2.id]), "athlete cannot move a weigh-in onto a teammate");
 
 console.log('8. Competitions');
