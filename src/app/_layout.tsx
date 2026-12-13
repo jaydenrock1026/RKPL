@@ -10,6 +10,9 @@ import { Platform } from 'react-native';
 import { DEMO } from '@/lib/supabase';
 import { demoRole } from '@/lib/demo';
 import { DemoShowcase } from '@/components/DemoShowcase';
+import { startAutoUpdate } from '@/lib/autoUpdate';
+
+if (!DEMO) startAutoUpdate();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
