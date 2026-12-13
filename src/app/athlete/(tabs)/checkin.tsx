@@ -29,7 +29,7 @@ function WeightBox({ label, icon, value, onChange, hint }: { label: string; icon
       </Row>
       <Row>
         <IconButton icon="remove" label={`${label} minus 0.2`} onPress={() => step(-0.2)} />
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', backgroundColor: colors.surface2, borderRadius: radius.sm + 2, borderWidth: 1, borderColor: value ? colors.blue : colors.border, paddingVertical: 6 }}>
+        <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface2, borderRadius: radius.sm + 2, borderWidth: 1, borderColor: value ? colors.blue : colors.border, paddingVertical: 6 }}>
           <TextInput
             value={value}
             onChangeText={(t) => onChange(t.replace(/[^0-9.]/g, ''))}
@@ -37,9 +37,9 @@ function WeightBox({ label, icon, value, onChange, hint }: { label: string; icon
             placeholder={hint ?? '000.0'}
             placeholderTextColor={colors.muted}
             accessibilityLabel={`${label} weight in pounds`}
-            style={{ color: colors.text, fontFamily: fonts.black, fontSize: 40, textAlign: 'center', minWidth: 140, padding: 0 }}
+            style={{ flex: 1, minWidth: 0, borderWidth: 0, ...({ outlineStyle: 'none' } as object), color: colors.text, fontFamily: fonts.black, fontSize: 36, textAlign: 'center', padding: 0 }}
           />
-          <Text style={{ color: colors.muted, fontFamily: fonts.bold, fontSize: 16, marginLeft: 4 }}>lbs</Text>
+          <Text style={{ color: colors.muted, fontFamily: fonts.bold, fontSize: 15, marginRight: 14 }}>lbs</Text>
         </View>
         <IconButton icon="add" label={`${label} plus 0.2`} onPress={() => step(0.2)} />
       </Row>

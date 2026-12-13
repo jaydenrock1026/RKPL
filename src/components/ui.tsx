@@ -33,8 +33,9 @@ export function Screen({
   edges?: ('top' | 'bottom')[];
   scroll?: boolean;
 }) {
+  const Outer = (Platform.OS === 'web' ? View : SafeAreaView) as typeof SafeAreaView;
   return (
-    <SafeAreaView style={styles.screen} edges={edges}>
+    <Outer style={styles.screen} edges={edges}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (
           <ScrollView
@@ -50,7 +51,7 @@ export function Screen({
           <View style={[styles.content, { flex: 1 }]}>{children}</View>
         )}
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </Outer>
   );
 }
 

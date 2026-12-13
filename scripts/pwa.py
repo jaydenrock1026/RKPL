@@ -34,7 +34,7 @@ head = f"""
     <meta name="theme-color" content="#0A0A0B" />
     <link rel="apple-touch-icon" href="{base}/apple-touch-icon.png" />
     <link rel="manifest" href="{base}/manifest.webmanifest" />
-    <style>html,body{{background:#0A0A0B}}</style>
+    <style>html,body{{background:#0A0A0B;height:100%}}#root{{box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}</style>
   </head>"""
 html = html.replace("</head>", head, 1)
 html = html.replace('content="width=device-width, initial-scale=1, shrink-to-fit=no"',

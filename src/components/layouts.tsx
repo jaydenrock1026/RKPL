@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { Redirect, router, Stack, Tabs } from 'expo-router';
 import { useAuth } from '@/lib/auth';
 import { colors, fonts } from '@/lib/theme';
@@ -34,8 +35,8 @@ export function RoleTabs({ tabs }: { tabs: { name: string; title: string; icon: 
         headerShown: false,
         tabBarActiveTintColor: colors.blue,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: '#0E0E10', borderTopColor: colors.border },
-        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
+        tabBarStyle: { backgroundColor: '#0E0E10', borderTopColor: colors.border, ...(Platform.OS === 'web' ? { height: 68, paddingTop: 6, paddingBottom: 10 } : {}) },
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 16, paddingBottom: 2, overflow: 'visible' },
       }}
     >
       {tabs.map((t) => (
