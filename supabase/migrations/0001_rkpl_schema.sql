@@ -160,29 +160,44 @@ language plpgsql as $$ begin new.updated_at = now(); return new; end; $$;
 create trigger plans_touch before update on public.plans
   for each row execute function public.touch_updated_at();
 
--- New login → profile. Invite-only: the email must be on a coach's roster (athlete)
--- or on coach_allowlist (coach). Anyone else is refused.
+-- New login → profile.
+--   * Email on coach_allowlist → coach (and adopts any athletes who joined before them).
+--   * Anyone else → athlete, put on the coach's roster automatically
+--     (or linked to the row the coach already added for that email).
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
   invite uuid;
+  head_coach uuid;
+  nm text := coalesce(new.raw_user_meta_data ->> 'full_name', '');
 begin
+  if exists (select 1 from coach_allowlist where lower(email) = lower(new.email)) then
+    insert into profiles (id, role, full_name, email) values (new.id, 'coach', nm, coalesce(new.email, ''));
+    insert into athletes (coach_id, user_id, full_name, email)
+    select new.id, p.id, coalesce(nullif(p.full_name, ''), p.email), p.email
+      from profiles p
+     where p.role = 'athlete'
+       and not exists (select 1 from athletes a where a.user_id = p.id);
+    return new;
+  end if;
+
+  insert into profiles (id, role, full_name, email) values (new.id, 'athlete', nm, coalesce(new.email, ''));
+
   select id into invite from athletes
    where lower(email) = lower(new.email) and user_id is null
    order by created_at limit 1;
-
-  if invite is null and not exists (select 1 from coach_allowlist where lower(email) = lower(new.email)) then
-    raise exception 'invite_only: % is not invited', new.email;
-  end if;
-
-  insert into profiles (id, role, full_name, email)
-  values (new.id,
-          case when invite is null then 'coach' else 'athlete' end,
-          coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-          coalesce(new.email, ''));
-
   if invite is not null then
     update athletes set user_id = new.id where id = invite;
+    return new;
+  end if;
+
+  select p.id into head_coach
+    from profiles p join coach_allowlist c on lower(c.email) = lower(p.email)
+   where p.role = 'coach'
+   order by p.created_at limit 1;
+  if head_coach is not null then
+    insert into athletes (coach_id, user_id, full_name, email)
+    values (head_coach, new.id, coalesce(nullif(nm, ''), new.email), coalesce(new.email, ''));
   end if;
   return new;
 end; $$;
@@ -190,30 +205,11 @@ end; $$;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Athlete signed up BEFORE the coach added them: call this after login to claim the invite.
--- Only converts accounts that have no coaching data of their own.
+-- Kept for the app's login check: true once this login is on a roster.
 create or replace function public.claim_athlete_invite() returns boolean
-language plpgsql security definer set search_path = public as $$
-declare
-  invite uuid;
-  my_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
-begin
-  if auth.uid() is null or my_email = '' then return false; end if;
-  if exists (select 1 from athletes where user_id = auth.uid()) then return true; end if;
-  if exists (select 1 from athletes where coach_id = auth.uid())
-     or exists (select 1 from plans where coach_id = auth.uid()) then
-    return false;
-  end if;
-
-  select id into invite from athletes
-   where lower(email) = my_email and user_id is null
-   order by created_at limit 1;
-  if invite is null then return false; end if;
-
-  update athletes set user_id = auth.uid() where id = invite;
-  update profiles set role = 'athlete' where id = auth.uid();
-  return true;
-end; $$;
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from athletes where user_id = auth.uid());
+$$;
 
 -- Assign a plan: copies it to the athlete and archives their previous active plan in that category.
 create or replace function public.assign_plan(p_plan uuid, p_athletes uuid[], p_start date default current_date)

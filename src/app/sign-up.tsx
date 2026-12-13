@@ -25,9 +25,7 @@ export default function SignUp() {
     setBusy(false);
     if (error)
       return setError(
-        /database error|invite/i.test(error.message)
-          ? 'This app is invite-only. Ask your coach to add your email first, then sign up with that exact email.'
-          : error.message,
+        error.message,
       );
     if (data.session) router.replace('/');
     else setSent(true); // email confirmation is on
@@ -41,7 +39,7 @@ export default function SignUp() {
       <Card>
         <Text style={styles.cardTitle}>How accounts work</Text>
         <Text style={styles.body}>
-          RKPL is invite-only. Athletes: sign up with the exact email your coach added. Coaches: your email has to be on the coach list first.
+          Athletes: sign up with any email — you’ll join your coach’s team automatically. The coach account only works with the coach’s email.
         </Text>
       </Card>
       {sent ? (

@@ -40,13 +40,17 @@ const COACH2 = '00000000-0000-0000-0000-0000000000c2';
 const ATH1 = '00000000-0000-0000-0000-0000000000a1';
 const ATH2 = '00000000-0000-0000-0000-0000000000a2';
 
-console.log('1. Login & roles (invite-only)');
+console.log('1. Login & roles (coach by allow-list, athletes open)');
 await db.exec(`insert into coach_allowlist values ('coach@rkpl.test'), ('other@rkpl.test');`);
-ok(await (async () => { try { await signup('00000000-0000-0000-0000-0000000000ff', 'random@x.test', 'Rando'); return false; } catch { return true; } })(), 'uninvited email cannot sign up');
+// an athlete who joins BEFORE the coach exists
+const EARLY = '00000000-0000-0000-0000-0000000000e1';
+await signup(EARLY, 'early@x.test', 'Early Bird');
+await as(EARLY, 'early@x.test');
+ok((await q(`select role from profiles where id=$1`, [EARLY]))[0].role === 'athlete', 'any email signs up as an athlete');
 await signup(COACH, 'coach@rkpl.test', 'Coach Rice');
-await signup(COACH2, 'other@rkpl.test', 'Other Coach');
 await as(COACH, 'coach@rkpl.test');
 ok((await q(`select role from profiles where id=$1`, [COACH]))[0].role === 'coach', 'allow-listed email signs up as coach');
+ok((await q(`select count(*)::int c from athletes where user_id=$1`, [EARLY]))[0].c === 1, 'coach adopts athletes who joined first');
 ok(await throws(`select count(*)::int c from coach_allowlist`), 'app users cannot read the coach allow-list');
 ok(await throws(`update profiles set role='athlete' where id=$1`, [COACH]), 'user cannot change their own role');
 
@@ -54,23 +58,24 @@ console.log('2. Athlete directory');
 const [a1] = await q(`insert into athletes (coach_id, full_name, email, weight_class) values ($1,'Jay T','jay@rkpl.test','157') returning id`, [COACH]);
 const [a2] = await q(`insert into athletes (coach_id, full_name, email, weight_class) values ($1,'Sam R','sam@rkpl.test','165') returning id`, [COACH]);
 ok(!!a1.id && !!a2.id, 'coach adds athletes');
-ok(await throws(`insert into athletes (coach_id, full_name, email) values ($1,'X','x@x.test')`, [COACH2]), 'coach cannot add athletes for another coach');
+await signup(COACH2, 'other@rkpl.test', 'Other Coach');
+await as(COACH2, 'other@rkpl.test');
+ok(await throws(`insert into athletes (coach_id, full_name, email) values ($1,'X','x@x.test')`, [COACH]), 'coach cannot add athletes for another coach');
+await as(COACH, 'coach@rkpl.test');
 ok(await throws(`update athletes set user_id=$1 where id=$2`, [COACH2, a1.id]), 'coach cannot link a login by hand');
 await q(`update athletes set goal='State placer' where id=$1`, [a1.id]);
 ok((await q(`select goal from athletes where id=$1`, [a1.id]))[0].goal === 'State placer', 'coach edits athlete profile');
 
-console.log('3. Athlete signup links to invite');
+console.log('3. Athlete signup');
 await signup(ATH1, 'JAY@rkpl.test', 'Jay T');
 await as(ATH1, 'JAY@rkpl.test');
-ok((await q(`select role from profiles where id=$1`, [ATH1]))[0].role === 'athlete', 'invited email signs up as athlete (case-insensitive)');
+ok((await q(`select count(*)::int c from athletes where user_id=$1`, [ATH1]))[0].c === 1 && (await q(`select id from athletes`))[0].id === a1.id, 'pre-added email links to the coach’s row (case-insensitive)');
 ok((await q(`select id from athletes`)).length === 1, 'athlete sees only their own roster row');
+await signup(ATH2, 'walkon@x.test', 'Walk On');
 await as(COACH, 'coach@rkpl.test');
-const [a3] = await q(`insert into athletes (coach_id, full_name, email) values ($1,'Late Kid','late@rkpl.test') returning id`, [COACH]);
-await signup(ATH2, 'late@rkpl.test', 'Late Kid');
-await as(ATH2, 'late@rkpl.test');
-ok((await q(`select role from profiles where id=$1`, [ATH2]))[0].role === 'athlete', 'second invited athlete links too');
-await as(COACH, 'coach@rkpl.test');
-ok((await q(`select claim_athlete_invite() as r`))[0].r === false, 'a coach with a roster is never converted');
+ok((await q(`select count(*)::int c from athletes where user_id=$1 and coach_id=$2`, [ATH2, COACH]))[0].c === 1, 'new athlete lands on the head coach’s roster automatically');
+const fake = await (async () => { try { await signup('00000000-0000-0000-0000-0000000000f2', 'wannabe@x.test', 'Wannabe'); return (await db.query(`select role from profiles where email='wannabe@x.test'`)).rows[0].role; } catch { return 'err'; } })();
+ok(fake === 'athlete', 'a non-coach email can never become a coach');
 
 console.log('4. Plan builder');
 const sections = [{ title: 'Day 1 — Lower', day: 'Mon', items: [{ name: 'Back squat', detail: '5x5 @ RPE 7' }] },

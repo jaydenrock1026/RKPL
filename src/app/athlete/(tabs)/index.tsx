@@ -13,7 +13,7 @@ import { CompetitionCard, SectionBlock } from '@/components/shared';
 type Inbox = { read_at: string | null; messages: Message | null };
 
 export default function AthleteToday() {
-  const { athlete, profile, signOut } = useAuth();
+  const { athlete, profile, signOut, refresh: refreshAuth } = useAuth();
   const aid = athlete?.id ?? '';
   const { data, refreshing, refresh, error, setData } = useLoader(async () => {
     if (!aid) return null;
@@ -39,7 +39,7 @@ export default function AthleteToday() {
   if (!athlete) {
     return (
       <Screen>
-        <Empty icon="person-outline" title="Account not linked" body="Ask your coach to add you with this email, then pull to refresh." action={<Button title="Sign out" variant="secondary" small onPress={signOut} />} />
+        <Empty icon="person-outline" title="Almost in" body="Your coach hasn’t set up the team yet. Once they sign in, you’ll be added automatically." action={<Row><Button title="Check again" small onPress={refreshAuth} /><Button title="Sign out" variant="secondary" small onPress={signOut} /></Row>} />
       </Screen>
     );
   }
