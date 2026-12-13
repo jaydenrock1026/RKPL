@@ -1,0 +1,17 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_SUPABASE_URL": "https://dimckwdkzdhauriokewt.supabase.co", "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Isj3B0Q4OhN2ImWBm--rEA_lH7TGSaa" },
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_SUPABASE_URL": "https://dimckwdkzdhauriokewt.supabase.co", "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Isj3B0Q4OhN2ImWBm--rEA_lH7TGSaa" }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
