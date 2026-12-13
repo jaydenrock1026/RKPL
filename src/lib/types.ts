@@ -82,6 +82,7 @@ export type Competition = {
   weight_class: string | null;
   weigh_in_at: string | null;
   notes: string | null;
+  created_by?: string | null;
 };
 
 export type Message = {

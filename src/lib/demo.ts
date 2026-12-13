@@ -120,7 +120,7 @@ function seed(): DB {
     { id: uid(), coach_id: COACH, athlete_id: marcus.id, name: 'Freestyle Open', comp_date: addDays(today(), 20), location: 'Islip Wrestling Club', weight_class: '157', weigh_in_at: null, notes: null },
     { id: uid(), coach_id: COACH, athlete_id: null, name: 'League Duals vs. Bay Shore', comp_date: addDays(today(), 13), location: 'East Islip HS', weight_class: null, weigh_in_at: null, notes: 'Skin check 3:30pm.' },
     { id: uid(), coach_id: COACH, athlete_id: null, name: 'Holiday Invitational', comp_date: addDays(today(), -8), location: 'Sachem East', weight_class: null, weigh_in_at: null, notes: null },
-  ].map((c) => ({ ...c, created_at: ago(400) }));
+  ].map((c) => ({ ...c, created_by: COACH, created_at: ago(400) }));
 
   const messages: Row[] = [];
   const recips: Row[] = [];
@@ -312,7 +312,7 @@ function defaults(table: string): Row {
   switch (table) {
     case 'plans': return { athlete_id: null, source_plan_id: null, description: null, sections: [], is_template: false, status: 'draft', start_date: null, assigned_at: null, updated_at: now() };
     case 'athletes': return { user_id: null, weight_class: null, school: null, grade: null, goal: null, notes: null };
-    case 'competitions': return { athlete_id: null, location: null, weight_class: null, weigh_in_at: null, notes: null };
+    case 'competitions': return { athlete_id: null, location: null, weight_class: null, weigh_in_at: null, notes: null, created_by: me() ?? null };
     case 'checkins': return { checkin_date: today(), am_weight: null, pm_weight: null, notes: null, coach_note: null, coach_note_at: null };
     case 'workout_completions': return { completed_on: today() };
     default: return {};

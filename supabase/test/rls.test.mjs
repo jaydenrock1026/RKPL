@@ -127,6 +127,12 @@ ok((await q(`select coach_note from checkins`))[0].coach_note.includes('rice'), 
 ok(await throws(`update checkins set coach_note='I can eat whatever' where athlete_id=$1`, [a1.id]), 'athlete cannot write the coach note');
 await q(`insert into checkins (athlete_id, am_weight, checkin_date) values ($1, 157.0, current_date - 3) on conflict (athlete_id, checkin_date) do update set am_weight = excluded.am_weight`, [a1.id]);
 ok(true, 'athlete upsert of own weights works');
+// exactly what the app sends (PostgREST upsert rewrites every column it was given)
+await q(`insert into checkins (athlete_id, checkin_date, am_weight, pm_weight, notes) values ($1, current_date, 157.2, 158.8, null)
+         on conflict (athlete_id, checkin_date) do update set athlete_id = excluded.athlete_id, checkin_date = excluded.checkin_date,
+         am_weight = excluded.am_weight, pm_weight = excluded.pm_weight, notes = excluded.notes`, [a1.id]);
+ok((await q(`select pm_weight from checkins where checkin_date = current_date`))[0].pm_weight == 158.8, 'app-style weigh-in save works');
+ok(await throws(`update checkins set athlete_id = $1 where checkin_date = current_date`, [a2.id]), "athlete cannot move a weigh-in onto a teammate");
 
 console.log('8. Competitions');
 await as(COACH, 'coach@rkpl.test');
@@ -135,6 +141,17 @@ await q(`insert into competitions (coach_id, athlete_id, name, comp_date) values
 await as(ATH1, 'jay@rkpl.test');
 const comps = await q(`select name from competitions`);
 ok(comps.length === 1 && comps[0].name === 'County Champs', 'athlete sees team comps, not teammate-only ones');
+const [mine] = await q(`insert into competitions (coach_id, athlete_id, name, comp_date) values ($1, $2, 'Freestyle Open', current_date + 20) returning id`, [COACH, a1.id]);
+ok(!!mine.id, 'athlete adds their own competition');
+await q(`update competitions set location = 'Islip' where id = $1`, [mine.id]);
+ok((await q(`select location from competitions where id = $1`, [mine.id]))[0].location === 'Islip', 'athlete edits their own competition');
+ok(await throws(`insert into competitions (coach_id, athlete_id, name, comp_date) values ($1, $2, 'Fake', current_date)`, [COACH, a2.id]), "athlete cannot add a comp for a teammate");
+ok(await throws(`insert into competitions (coach_id, athlete_id, name, comp_date) values ($1, null, 'Team fake', current_date)`, [COACH]), 'athlete cannot add a whole-team comp');
+const teamUpd = await db.query(`update competitions set name = 'hacked' where name = 'County Champs'`);
+ok(teamUpd.affectedRows === 0, "athlete cannot edit the coach's competitions");
+await as(COACH, 'coach@rkpl.test');
+ok((await q(`select count(*)::int c from competitions where name = 'Freestyle Open'`))[0].c === 1, 'coach sees comps athletes added');
+await as(ATH1, 'jay@rkpl.test');
 
 console.log('9. Messaging');
 await as(COACH, 'coach@rkpl.test');

@@ -111,6 +111,7 @@ create table public.competitions (
   weight_class  text,
   weigh_in_at   timestamptz,
   notes         text,
+  created_by    uuid default auth.uid() references public.profiles (id) on delete set null,
   created_at    timestamptz not null default now()
 );
 create index on public.competitions (coach_id, comp_date);
@@ -299,7 +300,7 @@ grant update (full_name, email, weight_class, school, grade, goal, notes) on pub
 -- Athletes write their weights; only reply_to_weighin() writes the coach's note.
 revoke insert, update on public.checkins from authenticated, anon;
 grant insert (athlete_id, checkin_date, am_weight, pm_weight, notes) on public.checkins to authenticated;
-grant update (am_weight, pm_weight, notes) on public.checkins to authenticated;
+grant update (athlete_id, checkin_date, am_weight, pm_weight, notes) on public.checkins to authenticated;  -- row rules keep it to their own rows
 
 revoke update on public.message_recipients from authenticated, anon;
 grant update (read_at) on public.message_recipients to authenticated;
@@ -342,6 +343,13 @@ create policy "coach manages competitions" on public.competitions for all
   with check (coach_id = auth.uid() and is_coach() and (athlete_id is null or coaches_athlete(athlete_id)));
 create policy "athlete reads competitions" on public.competitions for select
   using (coach_id = my_coach_id() and (athlete_id is null or athlete_id = my_athlete_id()));
+create policy "athlete adds own competitions" on public.competitions for insert
+  with check (athlete_id = my_athlete_id() and coach_id = my_coach_id() and created_by = auth.uid());
+create policy "athlete edits own competitions" on public.competitions for update
+  using (created_by = auth.uid() and athlete_id = my_athlete_id())
+  with check (created_by = auth.uid() and athlete_id = my_athlete_id() and coach_id = my_coach_id());
+create policy "athlete deletes own competitions" on public.competitions for delete
+  using (created_by = auth.uid() and athlete_id = my_athlete_id());
 
 -- messages
 create policy "coach manages messages" on public.messages for all
