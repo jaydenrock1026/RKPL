@@ -11,8 +11,8 @@ const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const pad = (n: number) => String(n).padStart(2, '0');
 const monthKey = (y: number, m: number) => `${y}-${pad(m + 1)}`;
 
-/** The weight shown in a day's box: morning first, then practice, then night. */
-const headline = (c: Checkin) => c.am_weight ?? c.p1_pre ?? c.p2_pre ?? c.pm_weight ?? c.p1_post ?? c.p2_post;
+/** The weight shown in a day's box: morning first, then after practice, then night. */
+const headline = (c: Checkin) => c.am_weight ?? c.p1_post ?? c.p2_post ?? c.pm_weight;
 
 /** Month calendar of past weigh-ins: each day shows what was weighed; tap a day for the full breakdown. */
 export function WeightCalendar({

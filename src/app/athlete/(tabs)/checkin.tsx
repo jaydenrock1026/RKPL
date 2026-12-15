@@ -14,7 +14,6 @@ type Key = 'am_weight' | 'pm_weight' | 'p1_pre' | 'p1_post' | 'p2_pre' | 'p2_pos
 const KEYS: Key[] = ['am_weight', 'pm_weight', 'p1_pre', 'p1_post', 'p2_pre', 'p2_post'];
 const EMPTY: Record<Key, string> = { am_weight: '', pm_weight: '', p1_pre: '', p1_post: '', p2_pre: '', p2_post: '' };
 const fmt1 = (v: number | null | undefined) => (v == null ? '' : Number(v).toFixed(1));
-const diff = (a: string, b: string) => (a && b ? Number(b) - Number(a) : null);
 
 /** Big weight entry with ±0.2 lb steppers. */
 function WeightBox({ label, icon, value, onChange, hint }: { label: string; icon: IconName; value: string; onChange: (v: string) => void; hint?: string }) {
@@ -76,14 +75,14 @@ export default function WeighIn() {
     const t = rows.find((r) => r.checkin_date === today());
     setW(t ? (Object.fromEntries(KEYS.map((k) => [k, fmt1(t[k])])) as Record<Key, string>) : EMPTY);
     setNotes(t?.notes ?? '');
-    if (t && (t.p2_pre != null || t.p2_post != null)) setPrac(2);
+    if (t && t.p1_post != null && t.p2_post == null) setPrac(2);
   }, [athlete]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const last = history.find((r) => r.checkin_date !== today()) ?? history[0];
   const lastWeight = last ? fmt1(last.pm_weight ?? last.am_weight ?? last.p1_post) || undefined : undefined;
-  const latestToday = w.p2_post || w.p2_pre || w.p1_post || w.p1_pre || w.am_weight || lastWeight;
+  const latestToday = w.p2_post || w.p1_post || w.am_weight || lastWeight;
   const anyValue = KEYS.some((k) => w[k]);
 
   async function save() {
@@ -107,12 +106,7 @@ export default function WeighIn() {
 
   const recent = history.filter((r) => r.checkin_date !== today()).slice(0, 6);
   const todayNote = history.find((r) => r.checkin_date === today())?.coach_note;
-  const pre: Key = prac === 1 ? 'p1_pre' : 'p2_pre';
   const post: Key = prac === 1 ? 'p1_post' : 'p2_post';
-  const drop = diff(w[pre], w[post]);
-  const pracLines = ([1, 2] as const)
-    .map((n) => ({ n, d: diff(w[n === 1 ? 'p1_pre' : 'p2_pre'], w[n === 1 ? 'p1_post' : 'p2_post']) }))
-    .filter((x) => x.d != null);
 
   return (
     <Screen>
@@ -141,36 +135,23 @@ export default function WeighIn() {
             <Chip label="Practice 1" active={prac === 1} onPress={() => setPrac(1)} />
             <Chip label="Practice 2" active={prac === 2} onPress={() => setPrac(2)} />
           </Row>
-          <WeightBox label={`Before practice ${prac}`} icon="log-in-outline" value={w[pre]} onChange={set(pre)} hint={latestToday} />
-          <WeightBox label={`After practice ${prac}`} icon="log-out-outline" value={w[post]} onChange={set(post)} hint={w[pre] || latestToday} />
-          {drop != null ? (
-            <Card style={{ borderColor: (drop <= 0 ? colors.green : colors.amber) + '66', alignItems: 'center' }}>
-              <Text style={styles.hint}>PRACTICE {prac}</Text>
-              <Text style={{ color: drop <= 0 ? colors.green : colors.amber, fontFamily: fonts.black, fontSize: 24 }}>
-                {drop <= 0 ? `Dropped ${Math.abs(drop).toFixed(1)} lbs` : `Up ${drop.toFixed(1)} lbs`}
-              </Text>
-            </Card>
-          ) : null}
+          <WeightBox label={`After practice ${prac}`} icon="barbell-outline" value={w[post]} onChange={set(post)} hint={latestToday} />
         </>
       ) : null}
 
-      <Row style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {[
           ['Morning', w.am_weight],
+          ['After prac 1', w.p1_post],
+          ['After prac 2', w.p2_post],
           ['Night', w.pm_weight],
-          ['Class', athlete?.weight_class ?? ''],
         ].map(([k, v]) => (
-          <Card key={k} style={{ flex: 1, padding: 12 }}>
+          <Card key={k} style={{ flexBasis: '47%', flexGrow: 1, padding: 12 }}>
             <Text style={styles.hint}>{k}</Text>
             <Text style={{ color: v ? colors.text : colors.muted, fontFamily: fonts.bold, fontSize: 18 }}>{v || '—'}</Text>
           </Card>
         ))}
-      </Row>
-      {pracLines.length ? (
-        <Text style={[styles.body, { textAlign: 'center' }]}>
-          {pracLines.map(({ n, d }) => `Practice ${n}: ${d! <= 0 ? '−' : '+'}${Math.abs(d!).toFixed(1)}`).join('   ·   ')}
-        </Text>
-      ) : null}
+      </View>
       <Field label="Note (optional)" value={notes} onChangeText={setNotes} placeholder="Clothes on, after lifting, etc." />
       <ErrorText>{error}</ErrorText>
       {saved ? <Text style={[styles.body, { color: colors.green, textAlign: 'center' }]}>Saved at {saved} — your coach can see it.</Text> : null}
@@ -181,7 +162,7 @@ export default function WeighIn() {
             <Text style={styles.sectionTitle}>RECENT</Text>
             <Button title="See all days" variant="ghost" small onPress={() => router.push('/athlete/weights')} />
           </Row>
-          {recent.map((c) => <WeighInRow key={c.id} c={c} weightClass={athlete?.weight_class} />)}
+          {recent.map((c) => <WeighInRow key={c.id} c={c} />)}
         </>
       ) : null}
     </Screen>

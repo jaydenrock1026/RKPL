@@ -39,9 +39,9 @@ export default function Progress() {
         <Stat label="Weigh-in streak" value={`${streak}d`} icon="flame" tone={colors.amber} />
         <Stat label="Workouts (30 days)" value={data.done30} icon="barbell" tone={colors.green} />
       </Row>
-      <WeightTrend checkins={data.checkins} weightClass={athlete?.weight_class} />
+      <WeightTrend checkins={data.checkins} />
       <SectionTitle>History</SectionTitle>
-      {data.checkins.length ? data.checkins.map((c) => <WeighInRow key={c.id} c={c} weightClass={athlete?.weight_class} />) : <Text style={styles.body}>No weigh-ins yet.</Text>}
+      {data.checkins.length ? data.checkins.map((c) => <WeighInRow key={c.id} c={c} />) : <Text style={styles.body}>No weigh-ins yet.</Text>}
     </Screen>
   );
 }

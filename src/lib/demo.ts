@@ -108,8 +108,8 @@ function seed(): DB {
       const pm = d === 0 ? null : Math.round((am + 2.1 + Math.cos(d) * 0.5) * 10) / 10;
       checkins.push({
         id: uid(), athlete_id: a.id, checkin_date: addDays(today(), -d), am_weight: am, pm_weight: pm,
-        p1_pre: d % 7 < 5 ? Math.round((am + 1.4) * 10) / 10 : null, p1_post: d % 7 < 5 && d > 0 ? Math.round((am - 1.1) * 10) / 10 : null,
-        p2_pre: d % 7 === 2 ? Math.round((am + 0.6) * 10) / 10 : null, p2_post: d % 7 === 2 ? Math.round((am - 1.6) * 10) / 10 : null,
+        p1_pre: null, p1_post: d % 7 < 5 && d > 0 ? Math.round((am - 1.1) * 10) / 10 : null,
+        p2_pre: null, p2_post: d % 7 === 2 ? Math.round((am - 1.6) * 10) / 10 : null,
         notes: d === 1 && ai === 0 ? 'Night weight after dinner' : null,
         coach_note: d > 0 && (d + ai) % 2 === 0 ? replies[(d + ai) % 4] : null, coach_note_at: d > 0 ? ago(d * 24 - 2) : null,
         created_at: ago(d * 24),
