@@ -257,6 +257,7 @@ class Query implements PromiseLike<any> {
   neq(c: string, v: any) { this.filters.push((r) => r[c] !== v); return this; }
   gte(c: string, v: any) { this.filters.push((r) => r[c] != null && r[c] >= v); return this; }
   lt(c: string, v: any) { this.filters.push((r) => r[c] != null && r[c] < v); return this; }
+  lte(c: string, v: any) { this.filters.push((r) => r[c] != null && r[c] <= v); return this; }
   in(c: string, v: any[]) { this.filters.push((r) => v.map(String).includes(String(r[c]))); return this; }
   is(c: string, v: null) { this.filters.push((r) => r[c] == v); return this; }
   not(c: string, op: string, v: any) { this.filters.push((r) => (op === 'is' ? r[c] != v : r[c] !== v)); return this; }

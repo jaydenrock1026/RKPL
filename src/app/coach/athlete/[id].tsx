@@ -7,7 +7,8 @@ import { sendPush } from '@/lib/notifications';
 import { addDays, prettyDate, today } from '@/lib/dates';
 import type { Athlete, Checkin, Competition, Plan } from '@/lib/types';
 import { Avatar, Badge, Button, Card, Chip, ErrorText, IconButton, Loading, Row, Screen, SectionTitle, styles } from '@/components/ui';
-import { CompetitionCard, PlanCard, WeighInRow, WeightTrend } from '@/components/shared';
+import { CompetitionCard, PlanCard, WeightTrend } from '@/components/shared';
+import { WeightCalendar } from '@/components/WeightCalendar';
 
 type Tab = 'plans' | 'checkins' | 'progress';
 
@@ -108,7 +109,7 @@ export default function AthleteProfile() {
         </>
       ) : null}
 
-      {tab === 'checkins' ? (checkins.length ? checkins.map((c) => <WeighInRow key={c.id} c={c} weightClass={a.weight_class} onReply={(note) => reply(c.id, note)} />) : <Text style={styles.body}>No weigh-ins yet.</Text>) : null}
+      {tab === 'checkins' ? <WeightCalendar athleteId={a.id} onReply={reply} /> : null}
 
       {tab === 'progress' ? <WeightTrend checkins={checkins} weightClass={a.weight_class} completions30={data.done30} /> : null}
     </Screen>

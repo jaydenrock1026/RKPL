@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { addDays, prettyDate, today } from '@/lib/dates';
@@ -116,7 +116,11 @@ export default function WeighIn() {
 
   return (
     <Screen>
-      <Header eyebrow={prettyDate(today()).toUpperCase()} title="Weigh-in" />
+      <Header
+        eyebrow={prettyDate(today()).toUpperCase()}
+        title="Weigh-in"
+        right={<Button title="History" icon="calendar-outline" variant="secondary" small onPress={() => router.push('/athlete/weights')} />}
+      />
       {todayNote ? (
         <Card style={{ borderColor: colors.blue, backgroundColor: colors.blueSoft }}>
           <Text style={[styles.hint, { color: colors.blue }]}>COACH REPLIED</Text>
@@ -173,7 +177,10 @@ export default function WeighIn() {
       <Button title="Save weight" icon="checkmark" onPress={save} loading={busy} disabled={!anyValue} />
       {recent.length ? (
         <>
-          <Text style={[styles.sectionTitle, { marginTop: 8 }]}>RECENT</Text>
+          <Row style={{ justifyContent: 'space-between', marginTop: 8 }}>
+            <Text style={styles.sectionTitle}>RECENT</Text>
+            <Button title="See all days" variant="ghost" small onPress={() => router.push('/athlete/weights')} />
+          </Row>
           {recent.map((c) => <WeighInRow key={c.id} c={c} weightClass={athlete?.weight_class} />)}
         </>
       ) : null}
